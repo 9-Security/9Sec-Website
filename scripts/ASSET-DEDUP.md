@@ -14,10 +14,12 @@
 
 | 家族 | 保留的正版檔 |
 |---|---|
-| `main-*.js` | `main-C6k6dQLZ-Dfs4FkN3-biPipN6g-ZuL6FTWX-biPipN6g-ZuL6FTWX-biPipN6g-ZuL6FTWX-biPipN6g.js` |
-| `styles-BxbEqz2*.js` | `styles-BxbEqz2_-Bw8gVkgQ-DBteQM0S-CppWhsn4-DBteQM0S-CppWhsn4-DBteQM0S-CppWhsn4.js` |
+| `main-*.js` | `main-C6k6dQLZ-Dfs4FkN3-biPipN6g-ZuL6FTWX-biPipN6g-ZuL6FTWX-biPipN6g-ZuL6FTWX-biPipN6g-np4.js` |
+| `styles-BxbEqz2*.js` | `styles-BxbEqz2_-Bw8gVkgQ-DBteQM0S-CppWhsn4-DBteQM0S-CppWhsn4-DBteQM0S-CppWhsn4-np4.js` |
 | `modulepreload-polyfill*.js` | `modulepreload-polyfill-B5Qt9EMX.js`（乾淨 711B） |
 | `arsenal-*.css` | 只有一個檔，名字醜但無重複引用 → 不動 |
+
+> **2026-11-30 補充**：Vite 原始碼與 build 工具都已不存在（`src/js/*`、`vite.config.js` 在 2026-04 被刪除），所以下面說的「重複檔再生」不會再自動發生。現在 bundle 是直接修改的，每次修改都會刻意改檔名（結尾 `-npN`）來讓快取失效，詳見 monorepo 的 `docs/maintenance/FE_MAINTENANCE.md`。改名時要取代舊檔，不能讓新舊兩個版本同時存在，否則這支 CI 會失敗。
 
 ## 收斂步驟（部署後若重複檔再生，重跑這套）
 

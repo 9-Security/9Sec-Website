@@ -1,21 +1,21 @@
 # 🎨 Nine-Security Frontend: AI Context (L2)
 
-> **AI Directive**: You are in the Frontend context. This is a multi-page Vite application published via GitHub Pages.
+> **AI Directive**: You are in the Frontend context: a static multi-page site published by GitHub Pages straight from the root of `main` (no build step). **There is no Vite source.** `src/js/*` and `vite.config.js` were deleted in April 2026 (`102d50c`, `22cd3c0`). The built bundles in `assets/` are the only source: edit them in place. Never rebuild from the April source in git history, because it is far behind the live site.
 
 ## 📂 Directory Map
-- `src/js/`: Modular JS for i18n, translations, and shared logic.
-- `src/css/`: Modular CSS (prefer `styles.css` and `variables.css`).
-- `assets/`: Images, logos, and fonts.
-- `dist/`: Build output (synced to Pages repo).
+- `*.html`: one file per page (`*.zh-tw.html` are the Traditional Chinese twins).
+- `assets/styles-BxbEqz2_-…-npN.js`, `assets/main-C6k6dQLZ-…-npN.js`: shared bundles (nav, i18n, background, news / threat intel / autoCTI).
+- `assets/services-…`, `assets/arsenal-…`: page chunks that `import` the main bundle.
+- `assets/brand-…`: brand scanner (carries its own i18n dictionary copy).
+- `assets/dns-…`: HelixDNS centre (talks to `api.nine-security.com` on purpose).
+- `scripts/check-asset-dedup.mjs`: the CI check (one variant per chunk family).
 
 ## ⚙️ Core Logic
-- **API Routing**: The base URL switches between `api.nine-security.com` (Helix) and `gov.nine-security.com` (Governance) depending on the page and environment.
-- **i18n**: Multi-language support via `translations.js`. Always update this when adding UI text.
-- **Vite Config**: Uses `vite.config.js` for multi-page entry points.
+- **API base**: news, threat intel and autoCTI go straight to the worker `https://9sec-smtp-backend.nine-security.workers.dev` (constant `w` in the shared bundles, since `da8cc1f`). Brand scanner, AD assessment and VERIS use `gov.nine-security.com` (node01).
+- **i18n**: one dictionary object keyed `en` / `tw` / `jp`, present in three bundles (styles, main, brand). Update all three, and check `data-i18n` usage with `git grep` before deleting keys.
+- **Removed (2026-11-30)**: SMTP Security Check, Governance Automation, the DMARC analyzer page, and the SMTP promo popup. Their code and strings are gone from the bundles.
 
-## 🛠️ Deployment SOP
-- **Publishing**: Use `./deploy-frontend-pages.sh` from the root.
-- **Manual Sync**: If needed, sync `core/frontend/dist/` to the root of the `9Sec-Website` repository.
-
-## 🧭 Deep Dive
-Most tool pages (e.g., `veris.html`, `governance-app.html`) have their own JS logic in the same directory or under `src/js/`. Check `window.location.hostname` checks in the code for environment-specific logic.
+## 🛠️ Editing SOP
+- Assets are cached for 4 h (`max-age=14400`); HTML is cached for 10 min. After editing a bundle, **rename it** and rename every chunk that imports it, then update all references. Do not use `?v=` query strings, because the chunks import by bare filename and the module would run twice.
+- Minified code: use an `acorn` pass over the top-level declarations rather than string surgery. Verify with headless Edge `--dump-dom`, comparing before and after, plus a control run against the old commit.
+- Full notes: monorepo `docs/maintenance/FE_MAINTENANCE.md`.
