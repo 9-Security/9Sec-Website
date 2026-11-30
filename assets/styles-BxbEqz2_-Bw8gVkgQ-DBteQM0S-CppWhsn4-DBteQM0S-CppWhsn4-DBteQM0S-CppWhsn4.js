@@ -166,7 +166,7 @@
             <div class="api-notice-body">${e}</div>
             <button class="api-notice-close">[ ACKNOWLEDGE ]</button>
         </div>
-    `,document.body.appendChild(t),t.querySelector(".api-notice-close").onclick=()=>t.remove(),setTimeout(()=>t.remove(),1e4)}window.addEventListener("9sec:notice",e=>Me(e.detail));const D="9sec_promo_seen";function V(){return(window.location.pathname||"").includes("smtp-check.html")?!0:!!sessionStorage.getItem(D)}function Le(e){e&&(e.classList.remove("show"),setTimeout(()=>{e.style.display="none",e.remove()},300),sessionStorage.setItem(D,"true"))}function $e(){if(V()||document.getElementById("promo-modal"))return;document.body.insertAdjacentHTML("beforeend",`
+    `,document.body.appendChild(t),t.querySelector(".api-notice-close").onclick=()=>t.remove(),setTimeout(()=>t.remove(),1e4)}window.addEventListener("9sec:notice",e=>Me(e.detail));const D="9sec_promo_seen";function V(){return!0}function Le(e){e&&(e.classList.remove("show"),setTimeout(()=>{e.style.display="none",e.remove()},300),sessionStorage.setItem(D,"true"))}function $e(){if(V()||document.getElementById("promo-modal"))return;document.body.insertAdjacentHTML("beforeend",`
     <div id="promo-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="promo-modal-title">
         <div class="modal-content">
             <button type="button" class="modal-close-x" id="btn-promo-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
