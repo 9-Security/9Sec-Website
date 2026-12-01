@@ -28,8 +28,8 @@
    ```bash
    for F in assets/*.js; do grep -oE '(main|styles-BxbEqz2|modulepreload-polyfill)[A-Za-z0-9_-]*\.(js)' "$F" | sort -u; done
    ```
-3. **字面替換 變體→正版**：在 **所有 `*.html`、`assets/*.js`、`scripts/apply_veris_i18n.py`** 裡，把每個變體檔名整串換成對應正版（用「字面字串」取代，不要用會誤傷的寬鬆 regex）。
-   - ⚠️ 一定要包含 `apply_veris_i18n.py`：它**硬編了 6 個 main/styles 變體檔名**，漏改會在下次跑時 `FileNotFoundError`。
+3. **字面替換 變體→正版**：在 **所有 `*.html`、`assets/*.js`** 裡，把每個變體檔名整串換成對應正版（用「字面字串」取代，不要用會誤傷的寬鬆 regex）。
+   - 以前的 `scripts/apply_veris_i18n.py` 也寫死了檔名；它已於 2026-12-02 刪除（字典過時，執行會把線上文案改回舊版），不用再處理。
 4. **去除重複標籤**：替換後 HTML 會出現完全相同的 `<link rel="modulepreload">` / `<link rel="stylesheet">` 行，刪除完全相同的重複行（保留第一個）。
 5. **確認無殘留引用再刪檔**：對每個要刪的孤兒檔，`grep -rl <basename> .`（排除 `.git/`）必須為空，才 `rm`。
 6. **驗證**：
@@ -47,4 +47,4 @@
 1. 對已 hash 過的共用 chunk **再 hash，並把新片段接在舊檔名後面**（而非取代）→ 檔名無限疊加；
 2. 在 HTML / entry chunk **注入新引用卻不移除舊的** → 同一頁載入多份。
 
-**根治方向**：build 步驟改為冪等——輸出到乾淨目錄、讓 Vite 自己出 hash 與 HTML 引用、不要對已 hash 檔再 hash、以「取代」而非「插入」改寫引用、並清掉舊檔。同時讓 `apply_veris_i18n.py`、`patch-autocti-frontend.js` 這兩個硬編檔名的 post-build patcher 改為動態尋找當前檔名（glob），不要寫死。
+**根治方向**：build 步驟改為冪等——輸出到乾淨目錄、讓 Vite 自己出 hash 與 HTML 引用、不要對已 hash 檔再 hash、以「取代」而非「插入」改寫引用、並清掉舊檔。同時讓 `patch-autocti-frontend.js` 這類硬編檔名的 post-build patcher 改為動態尋找當前檔名（glob），不要寫死（`apply_veris_i18n.py` 已刪除）。
