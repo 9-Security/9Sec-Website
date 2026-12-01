@@ -986,6 +986,8 @@
                             <label for="scanner-company" data-i18n="veris_page.lab_company">公司名稱（選填）</label>
                             <input id="scanner-company" name="company" type="text" maxlength="120" autocomplete="organization">
                         </div>
+                        <!-- Full-width row so it never stretches a field; no inline display, which would defeat [hidden]. -->
+                        <small id="scanner-preset-note" style="grid-column:1 / -1;opacity:.8" hidden>Windows 光是蒐集資料就需要約一分鐘，因此 Windows 一律使用 Observe（180 秒）。</small>
                         <div class="veris-field">
                             <label for="scanner-endpoints" data-i18n="veris_page.lab_endpoints">端點數量（選填）</label>
                             <select id="scanner-endpoints" name="endpoint_count">
@@ -1172,8 +1174,9 @@
             /** @type {'idle' | 'scanner' | 'manual'} */
             let overlayContext = 'idle';
             let verisPresets = [
-                { id: 'fast_60', label: 'Fast (60s)', profile: 'fast', observation_window_sec: 60 },
-                { id: 'observe_180', label: 'Observe (180s)', profile: 'observe', observation_window_sec: 180 }
+                // Windows collection alone takes about a minute, so Fast is offered for Linux / macOS only.
+                { id: 'fast_60', label: 'Fast (60s)', profile: 'fast', observation_window_sec: 60, platforms: ['linux', 'macos'] },
+                { id: 'observe_180', label: 'Observe (180s)', profile: 'observe', observation_window_sec: 180, platforms: null }
             ];
 
             function v(key, fallback) {
@@ -1335,7 +1338,8 @@
                             id: String(p.id || `${p.profile}_${p.observation_window_sec}`),
                             label: String(p.label || `${p.profile} (${p.observation_window_sec}s)`),
                             profile: String(p.profile),
-                            observation_window_sec: Number(p.observation_window_sec)
+                            observation_window_sec: Number(p.observation_window_sec),
+                            platforms: Array.isArray(p.platforms) ? p.platforms.map(String) : null
                         }));
                     if (normalized.length) {
                         verisPresets = normalized;
@@ -1348,6 +1352,28 @@
                         .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`)
                         .join('');
                 }
+                applyPlatformPresetRule();
+            }
+
+            /** Disable presets the selected platform cannot use (Central enforces the same rule). */
+            function applyPlatformPresetRule() {
+                const platformSelect = document.getElementById('scanner-platform');
+                const note = document.getElementById('scanner-preset-note');
+                if (!scannerPreset || !platformSelect) return;
+                const platform = String(platformSelect.value || 'windows');
+                let restricted = false;
+                Array.from(scannerPreset.options).forEach((opt) => {
+                    const preset = verisPresets.find((p) => p.id === opt.value);
+                    const allowed = !preset || !preset.platforms || preset.platforms.includes(platform);
+                    opt.disabled = !allowed;
+                    if (!allowed) restricted = true;
+                });
+                const current = scannerPreset.options[scannerPreset.selectedIndex];
+                if (!current || current.disabled) {
+                    const firstAllowed = Array.from(scannerPreset.options).find((opt) => !opt.disabled);
+                    if (firstAllowed) scannerPreset.value = firstAllowed.value;
+                }
+                if (note) note.hidden = !restricted;
             }
 
             function ensureLauncherDownloadFrame() {
@@ -2397,6 +2423,9 @@
                     );
                 }
             });
+            const scannerPlatformSelect = document.getElementById('scanner-platform');
+            if (scannerPlatformSelect) scannerPlatformSelect.addEventListener('change', applyPlatformPresetRule);
+            applyPlatformPresetRule(); // before capabilities arrive, so Windows never shows Fast selected
             loadCapabilities();
             handleVerificationLink();
         })();
