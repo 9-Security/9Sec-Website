@@ -1034,6 +1034,7 @@
                             </div>
                             <div class="veris-wait-body">
                                 <p id="waitModalIntro">Scanner request created. Waiting for the client to run and return logs.</p>
+                                <div id="waitManualDownload" hidden></div>
                                 <div id="waitKvSection" class="veris-wait-kv">
                                     <div><span id="waitKvLabelCase">Case ID</span><strong id="waitCaseId">-</strong></div>
                                     <div><span id="waitKvLabelReq">Request ID</span><strong id="waitRequestId">-</strong></div>
@@ -1663,7 +1664,7 @@
                 return `case-${new Date().getFullYear()}-${randomToken}`;
             }
 
-            function showWaitOverlay({ caseId, requestId, email }) {
+            function showWaitOverlay({ caseId, requestId, email, extraHtml = '' }) {
                 waitClosedManually = false;
                 waitTerminalState = false;
                 overlayContext = 'scanner';
@@ -1674,7 +1675,27 @@
                 setFeedback(waitResultStatus, 'pending',
                     `<strong>${v('veris_page.state_overlay_wait', 'Awaiting scanner result')}</strong><p>${v('veris_page.overlay_wait_p', 'When the launcher finishes, Central will ingest via status.json — no HTML scraping.')}</p>`
                 );
+                setWaitManualDownload(extraHtml);
                 scannerWaitOverlay.hidden = false;
+            }
+
+            /** Fallback link for when the browser blocks the automatic launcher download. */
+            const MANUAL_DOWNLOAD_TEXT = {
+                en: ['If the download did not start,', 'download the scanner here', '.'],
+                tw: ['如果沒有自動開始下載，', '請按這裡下載掃描器', '。'],
+                jp: ['ダウンロードが始まらない場合は、', 'こちらからスキャナーをダウンロード', 'してください。'],
+            };
+            function setWaitManualDownload(html) {
+                const el = document.getElementById('waitManualDownload');
+                if (!el) return;
+                el.innerHTML = html || '';
+                el.hidden = !html;
+            }
+            function manualDownloadLinkHtml(url) {
+                if (!url) return '';
+                const lang = typeof currentLang === 'function' ? currentLang() : 'en';
+                const [hint, link, tail] = MANUAL_DOWNLOAD_TEXT[lang] || MANUAL_DOWNLOAD_TEXT.en;
+                return `<p>${hint} <a class="veris-note-link" href="${escapeHtml(url)}" download>${link}</a>${tail}</p>`;
             }
 
             function restoreWaitChromeDefaults() {
@@ -1684,6 +1705,7 @@
                 waitTerminalState = false;
                 overlayTerminalTitleI18nKey = null;
                 waitModalIntro.hidden = false;
+                setWaitManualDownload('');
                 if (waitKvSection) {
                     waitKvSection.hidden = false;
                     waitKvSection.style.removeProperty('display');
@@ -1718,6 +1740,7 @@
                 waitClosedManually = false;
                 waitTerminalState = false;
                 overlayContext = 'manual';
+                setWaitManualDownload('');
                 clearReportDownloadUrl();
                 if (uploadStatus) uploadStatus.hidden = true;
                 if (waitModalTitle) {
@@ -1753,6 +1776,7 @@
             /** Evidence rejected at /upload (HTTP 4xx etc.): same modal; hide scanner KV (case / countdown). */
             function showManualUploadApiErrorOverlay(detailHtmlEscaped, fileHintRaw) {
                 overlayContext = 'manual';
+                setWaitManualDownload('');
                 waitClosedManually = false;
                 waitTerminalState = true;
                 clearReportDownloadUrl();
@@ -1794,6 +1818,7 @@
                 if (!waitModalTitle || !waitModalIntro) return;
                 waitTerminalState = true;
                 waitModalIntro.hidden = true;
+                setWaitManualDownload('');
                 if (mode === 'fail') {
                     clearReportDownloadUrl();
                 }
@@ -2061,10 +2086,14 @@
                     throw new Error(v('veris_page.err_resolve_req', 'Unable to resolve request identifier from response.'));
                 }
                 stashRequest(d.requestId);
-                startDirectBinaryDownload(d.downloadUrl, d.requestNorm, d.requestId);
+                // The automatic download starts long after the user's click (email confirm + build), so browsers may
+                // block it. A link the user clicks is a normal, allowed download.
+                const launcherUrl = startDirectBinaryDownload(d.downloadUrl, d.requestNorm, d.requestId);
+                const manualDownload = manualDownloadLinkHtml(launcherUrl);
                 setFeedback(scannerStatus, 'success',
                     `<strong>${v('veris_page.msg_scanner_ok', 'Dedicated scanner is ready.')}</strong>` +
                     `<p>${v('veris_page.msg_scanner_ok_p', 'Request {id} was created and the launcher download has started.').replace('{id}', `<code>${escapeHtml(d.requestId)}</code>`)}</p>` +
+                    manualDownload +
                     `<p>${v('veris_page.sum_profile', 'Profile')}: <code>${escapeHtml(String(d.profile || 'fast'))}</code></p>` +
                     `<p>Target Platform: <code>${escapeHtml(d.platform)}</code>${d.platform !== 'windows' ? ' <em>(beta)</em>' : ''}</p>` +
                     `<p>${v('veris_page.lab_window', 'Observation Window')}: <code>${escapeHtml(String(d.observationWindowSec || 60))}s</code></p>` +
@@ -2074,7 +2103,7 @@
                     `<p>${v('veris_page.lab_case', 'Case ID')}: <code>${escapeHtml(d.caseId)}</code></p>`
                 );
 
-                showWaitOverlay({ caseId: d.caseId, requestId: d.requestId, email: d.email });
+                showWaitOverlay({ caseId: d.caseId, requestId: d.requestId, email: d.email, extraHtml: manualDownload });
                 const result = await pollScannerResult(d.requestNorm, d.requestId, Date.now());
 
                 if (waitClosedManually) {
