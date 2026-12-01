@@ -14,7 +14,7 @@
 
 | 家族 | 保留的正版檔 |
 |---|---|
-| `main-*.js` | `main-C6k6dQLZ-Dfs4FkN3-biPipN6g-ZuL6FTWX-biPipN6g-ZuL6FTWX-biPipN6g-ZuL6FTWX-biPipN6g-np4.js` |
+| `main-*.js` | `main-C6k6dQLZ-Dfs4FkN3-biPipN6g-ZuL6FTWX-biPipN6g-ZuL6FTWX-biPipN6g-ZuL6FTWX-biPipN6g-np5.js` |
 | `styles-BxbEqz2*.js` | `styles-BxbEqz2_-Bw8gVkgQ-DBteQM0S-CppWhsn4-DBteQM0S-CppWhsn4-DBteQM0S-CppWhsn4-np4.js` |
 | `modulepreload-polyfill*.js` | `modulepreload-polyfill-B5Qt9EMX.js`（乾淨 711B） |
 | `arsenal-*.css` | 只有一個檔，名字醜但無重複引用 → 不動 |
