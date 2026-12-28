@@ -39,6 +39,12 @@ def inline_hashes() -> list[str]:
     return hashes
 
 
+def refresh_script_src(directive: str) -> str:
+    """Keep every non-hash source (e.g. 'self', analytics hosts) and replace the hashes."""
+    keep = [t for t in directive.split()[1:] if not t.startswith("'sha256-")]
+    return " ".join(["script-src", *keep, *inline_hashes()])
+
+
 def main() -> int:
     text = HEADERS.read_text(encoding="utf-8")
     line = CSP_LINE.search(text)
@@ -46,7 +52,7 @@ def main() -> int:
         print("No Content-Security-Policy line found in _headers", file=sys.stderr)
         return 2
     policy = line.group(2).strip()
-    fresh = re.sub(r"script-src 'self'[^;]*", "script-src 'self' " + " ".join(inline_hashes()), policy)
+    fresh = re.sub(r"script-src [^;]*", lambda m: refresh_script_src(m.group(0)), policy)
     print(fresh)
     if fresh == policy:
         return 0

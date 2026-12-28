@@ -6,6 +6,9 @@
 # Verified 2026-12-28 in headless Edge with the CSP ENFORCED on all 14 pages:
 # 0 violations, 0 JS exceptions, 0 failed loads (brand scanner flow included).
 #
+# static.cloudflareinsights.com: Cloudflare Web Analytics beacon (it posts to /cdn-cgi/rum,
+# covered by 'self'). The edge injects it, so local tests never see it.
+#
 # Inline <script> blocks are allowed by sha256 hash. After editing any inline
 # script, run `python scripts/csp-hashes.py --write` and update the Cloudflare rule.
 #
@@ -14,7 +17,7 @@
 # Cross-Origin-Resource-Policy is deliberately omitted: emails embed the site logo.
 
 /*
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-RRoTFQx4T+TxtWwuLeL3XcIGyAk48JOzIrcICGe80Fk=' 'sha256-n8OjaCnpFX0KiXzje/U/OmdVc6zXDTjgjTwdv+hbQAA=' 'sha256-5M/YXcpVcVKpAlEKCtnP2tMKflIwT+kj26d7sK6kESk=' 'sha256-FiwNiWw9StLw/GzLqPZdSNvD5WJ2fvI4OLgROwv2h9U=' 'sha256-VUPEAp+0+iqXLG53O33o3Sya5N4WI13iyH3+8tKUM1g=' 'sha256-O0UiyBxdlL1FEy+KjT9Ph3kI/6CZR/Wjuj4JW7JpAtY=' 'sha256-RJV0dCgOVVCVMXTuYh6+FRAByiNRl4W63aZ9BiOpwu0=' 'sha256-/vh7aKMHJl/Lb24sHveFsXoidveMep0XHt+yEvUAE9Q='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob:; connect-src 'self' https://9sec-smtp-backend.nine-security.workers.dev https://gov.nine-security.com https://threatanalyzer.nine-security.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'sha256-RRoTFQx4T+TxtWwuLeL3XcIGyAk48JOzIrcICGe80Fk=' 'sha256-n8OjaCnpFX0KiXzje/U/OmdVc6zXDTjgjTwdv+hbQAA=' 'sha256-5M/YXcpVcVKpAlEKCtnP2tMKflIwT+kj26d7sK6kESk=' 'sha256-FiwNiWw9StLw/GzLqPZdSNvD5WJ2fvI4OLgROwv2h9U=' 'sha256-VUPEAp+0+iqXLG53O33o3Sya5N4WI13iyH3+8tKUM1g=' 'sha256-O0UiyBxdlL1FEy+KjT9Ph3kI/6CZR/Wjuj4JW7JpAtY=' 'sha256-RJV0dCgOVVCVMXTuYh6+FRAByiNRl4W63aZ9BiOpwu0=' 'sha256-/vh7aKMHJl/Lb24sHveFsXoidveMep0XHt+yEvUAE9Q='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob:; connect-src 'self' https://9sec-smtp-backend.nine-security.workers.dev https://gov.nine-security.com https://threatanalyzer.nine-security.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
